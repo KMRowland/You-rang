@@ -154,6 +154,20 @@ const BELL_LINES = [
   `Done. ${HIM} knows you need him.`
 ];
 
+// Shown under the confirmation each time she rings, taking turns in order.
+const LOVE_LINES = [
+  `${HIM} loves you with all his heart.`,
+  `${HIM}'s coming. He loves you with all his heart.`,
+  `Got it. ${HIM} loves you with all his heart.`,
+  `Request sent. And ${HIM} loves you with all his heart.`
+];
+function nextLoveLine() {
+  let i = 0;
+  try { i = (parseInt(localStorage.getItem("loveIdx") || "0", 10) || 0) % LOVE_LINES.length;
+        localStorage.setItem("loveIdx", String((i + 1) % LOVE_LINES.length)); } catch (_) {}
+  return LOVE_LINES[i];
+}
+
 const $ = (id) => document.getElementById(id);
 
 if (!KYLE || !CJ) {
@@ -222,7 +236,7 @@ function startApp() {
       const r = await fetch(NTFY + "/", { method: "POST", body: JSON.stringify(payload) });
       if (!r.ok) throw new Error("HTTP " + r.status);
       setStatus(BELL_LINES[Math.floor(Math.random() * BELL_LINES.length)], "ok");
-      $("love").textContent = `${HIM} loves you with all his heart.`;
+      $("love").textContent = nextLoveLine();
       $("love").style.display = "block";
       $("custom").value = "";
     } catch (e) {
