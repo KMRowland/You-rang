@@ -59,6 +59,7 @@
   }
   .status.ok { color: var(--ok); }
   .status.err { color: var(--rose); }
+  .love { margin-top: 6px; max-width: 460px; font-size: 1.15rem; color: var(--gold); font-style: italic; display: none; }
   .reply {
     margin-top: 10px; padding: 16px 18px; border-radius: 16px; background: rgba(143,227,176,.12);
     border: 1px solid rgba(143,227,176,.4); max-width: 460px; display: none; font-size: 1.15rem;
@@ -108,6 +109,7 @@
   <input type="text" id="custom" maxlength="140" placeholder="I need something else…">
 
   <div class="status" id="status"></div>
+  <div class="love" id="love"></div>
   <div class="reply" id="reply"><b id="replyWhen">Word from the staff</b><span id="replyText"></span></div>
 
   <div class="foot">Built with love, crackers, and questionable butler energy.</div>
@@ -214,11 +216,14 @@ function startApp() {
     };
 
     setStatus("Ringing…", "");
+    $("love").style.display = "none";
     try {
       // Plain-text body avoids a CORS preflight; ntfy reads it as JSON at the root URL.
       const r = await fetch(NTFY + "/", { method: "POST", body: JSON.stringify(payload) });
       if (!r.ok) throw new Error("HTTP " + r.status);
       setStatus(BELL_LINES[Math.floor(Math.random() * BELL_LINES.length)], "ok");
+      $("love").textContent = `${HIM} loves you with all his heart.`;
+      $("love").style.display = "block";
       $("custom").value = "";
     } catch (e) {
       setStatus("The bell rope snapped (no connection?). Try again, or just yell.", "err");
